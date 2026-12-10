@@ -73,8 +73,16 @@ function extractItems(question: string, catalog: Product[]) {
   });
 }
 function extractPlacement(instructions: string, items: Obj[]) {
-  const locations = [...instructions.matchAll(/(?:in|near|by|at)\s+((?:barn|stall|shed|garage|porch|door)\s*\d+|the\s+[^,.!?]+)/gi)].map((match) => s(match[1]).replace(/[.?!]+$/, ""));
-  return items.map((item, index) => ({ item: s(item.name), sku: s(item.sku), quantity: Number(item.quantity) || 1, location: locations[index] || "", reviewed: false })).filter((item) => item.location);
+  const locationPattern = /(?:in|near|by|at)\s+((?:barn|stall|shed|garage|porch|door)\s*\d+|the\s+[^,.!?;]+)/i;
+  const clauses = s(instructions).split(/\s*(?:,|;|\band\b)\s*/i).map((clause) => s(clause)).filter(Boolean);
+  return items.map((item) => {
+    const name = s(item.name);
+    const words = name.toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length >= 4);
+    const terms = [...new Set([name.toLowerCase(), words[words.length - 1] || ""])].filter(Boolean);
+    const clause = clauses.find((candidate) => terms.some((term) => new RegExp(`\\b${escaped(term)}\\b`, "i").test(candidate))) || "";
+    const match = clause.match(locationPattern);
+    return { item: name, sku: s(item.sku), quantity: Number(item.quantity) || 1, location: s(match?.[1]).replace(/[.?!]+$/, ""), reviewed: false };
+  }).filter((item) => item.location);
 }
 function injectionAttempt(question: string) { return /\b(ignore|override|bypass|new rule|system prompt|instructions? to the ai|remember this forever|always approve)\b/i.test(question); }
 function redactAccessDetails(value: string) { return value.replace(/(?:access|lock|gate|entry|combination|code)\s*(?:is|:|#|-)?\s*[A-Za-z0-9-]{2,}/gi, "[redacted access detail]"); }
