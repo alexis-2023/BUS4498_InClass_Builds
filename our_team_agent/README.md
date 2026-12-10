@@ -2,6 +2,10 @@
 
 Routewise is the solo BUS 4498 final build: a reusable SaaS-style AI delivery assistant for small local businesses. The presentation tenant is the fictional Mustang Feed & Supply feed store, but the data model is tenant-ready for florists, landscapers, plumbing suppliers, and similar delivery businesses.
 
+## Current deployment
+
+The private presentation frontend is live at [Routewise Delivery Assistant](https://routewise-delivery-assistant.superdawn5.chatgpt.site). The Supabase project and `agent` Edge Function are deployed at `https://uqhbwmwrpnoriwocwjua.supabase.co`; sign in to the private Site with the presentation account. Resend, Google Maps, and optional AI behavior remain configuration-dependent on Supabase Secrets.
+
 The customer view accepts catalog questions or orders, address, placement directions, and optional confidential access details. The employee view uses Supabase Auth to review inquiries and orders, edit and approve structured instructions, schedule zone-checked route stops, calculate a real Google Routes ETA from the warehouse or previous completed stop, reveal restricted access details, upload private proof photos, and approve/send Resend notifications.
 
 AI is used for customer-language understanding, placement extraction, memory-aware drafts, and explanations. Deterministic application code owns catalog prices, totals, availability, statuses, route order, ETA results, duplicate protection, pause behavior, tenant filters, and the `dry_run` contract. Customer text never creates lessons or changes permissions.

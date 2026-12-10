@@ -2,6 +2,13 @@
 
 Owner: Alexis Alonso
 
+## Current deployment
+
+- Private frontend: [Routewise Delivery Assistant](https://routewise-delivery-assistant.superdawn5.chatgpt.site)
+- Supabase project: `https://uqhbwmwrpnoriwocwjua.supabase.co`
+- Edge Function: `https://uqhbwmwrpnoriwocwjua.supabase.co/functions/v1/agent`
+- The frontend is published privately and requires the signed-in presentation account. Provider secrets are intentionally not stored in this repository; add them in Supabase Secrets before demonstrating Resend, Google routing, or optional AI drafting.
+
 ## Setup
 
 1. In Supabase, create a fictional employee account. Apply migrations `20261209000100_customer_service_agent.sql` through `20261209000700_workflow_hardening.sql` in order. Do not restore the supplied backup and do not run destructive SQL.
