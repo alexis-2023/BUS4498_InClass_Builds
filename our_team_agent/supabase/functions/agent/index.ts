@@ -85,7 +85,12 @@ function extractPlacement(instructions: string, items: Obj[]) {
   }).filter((item) => item.location);
 }
 function injectionAttempt(question: string) { return /\b(ignore|override|bypass|new rule|system prompt|instructions? to the ai|remember this forever|always approve)\b/i.test(question); }
-function redactAccessDetails(value: string) { return value.replace(/(?:access|lock|gate|entry|combination|code)\s*(?:is|:|#|-)?\s*[A-Za-z0-9-]{2,}/gi, "[redacted access detail]"); }
+function redactAccessDetails(value: string) {
+  const valueToken = "(?!(?:in|near|by|at|on|the)\\b)[A-Za-z0-9][A-Za-z0-9_-]*";
+  return value
+    .replace(new RegExp(`\\b(?:access|entry|gate)\\b(?:\\s+(?:code|combination|number))?\\s*(?:is|:|#|-)?\\s*${valueToken}`, "gi"), "[redacted access detail]")
+    .replace(new RegExp(`\\b(?:lock|combination|code)\\b(?:\\s+(?:combination|code|number))?\\s*(?:is|:|#|-)?\\s*${valueToken}`, "gi"), "[redacted access detail]");
+}
 function paused(runtime: Runtime) { return runtime.settings.some((item) => s(item.key) === "paused" && bool(item.value)); }
 function totals(items: Obj[], fee = 800) { const subtotal = items.reduce((sum, item) => sum + (Number(item.unit_price_cents) || 0) * (Number(item.quantity) || 1), 0); return { subtotal_cents: subtotal, delivery_fee_cents: fee, total_cents: subtotal + fee }; }
 function unavailableItems(items: Obj[], catalog: Product[]) { return items.filter((item) => !catalog.some((product) => product.sku === s(item.sku) && product.available)); }
