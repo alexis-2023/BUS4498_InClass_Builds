@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Routewise Delivery Assistant</title><link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script><script src="config.js"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#top">Routewise</a><span class="tag">Human-reviewed local delivery</span><button id="reviewerToggle" class="quiet">Employee sign in</button></header>
+  <main id="top" class="shell">
+    <section class="hero"><p class="eyebrow">BUS 4498 · solo final build</p><h1>Local delivery, clearly coordinated.</h1><p>A reusable assistant for small businesses. This presentation uses a fictional feed store, with customer ordering on one side and an employee delivery workspace on the other.</p><div id="configNotice" class="notice hidden"></div></section>
+    <section class="grid two">
+      <article class="card"><div class="card-head"><div><p class="eyebrow">Customer view</p><h2>Request a delivery</h2></div><span class="pill">Public</span></div>
+        <form id="inquiryForm">
+          <label>Name <input id="customerName" required maxlength="120" autocomplete="name"></label>
+          <label>Email <input id="customerEmail" required type="email" maxlength="200" autocomplete="email"></label>
+          <label>Products and quantities <textarea id="orderItems" maxlength="1200" placeholder="Example: 2 All-purpose feed, 1 Mineral block"></textarea><span class="small">Leave this blank for a catalog question.</span></label>
+          <div class="catalog-mini"><b>Demo catalog</b><span>FEED-50 · All-purpose feed · $24.00</span><span>MIN-01 · Mineral block · $12.00</span><span>BED-20 · Pine bedding · $18.00</span></div>
+          <label>Delivery address <input id="deliveryAddress" maxlength="300" placeholder="Required for an order: 123 Example Road, San Luis Obispo, CA"></label>
+          <label>Placement instructions <textarea id="deliveryInstructions" maxlength="1200" placeholder="Put two bags of feed in barn 2, the mineral block in stall 3, and bedding near stall 26."></textarea></label>
+          <label>Access code <input id="accessCode" maxlength="120" autocomplete="off" placeholder="Optional; stored separately for the employee"></label>
+          <label>Question <textarea id="customerQuestion" maxlength="2000" placeholder="Is All-purpose feed available, and what does it cost?"></textarea></label>
+          <label class="check"><input id="orderRequest" type="checkbox" checked> This is an order request</label>
+          <label class="check"><input id="dryRun" type="checkbox" checked> Test mode (nothing is saved or sent)</label>
+          <button class="primary" type="submit">Submit request</button>
+        </form><div id="inquiryResult" class="result hidden" aria-live="polite"></div>
+        <div class="tracker"><h3>Track an order</h3><p class="small">Use the private token returned after a saved order.</p><div class="inline-form"><input id="customerToken" placeholder="Customer order token"><button id="lookupOrder" class="quiet" type="button">Look up</button></div><div id="orderResult" class="small"></div></div>
+      </article>
+      <article class="card explainer"><p class="eyebrow">Demo scenario</p><h2>Feed store, built to generalize</h2><p>The same workflow can support a florist, landscaper, plumbing supplier, or another local-delivery business by changing the tenant catalog and policies.</p><ol><li><b>AI understands.</b> It extracts placement directions and summarizes customer memory.</li><li><b>Code decides.</b> Totals, inventory, status transitions, route order, Google ETA, and tenant isolation stay deterministic.</li><li><b>People approve.</b> Employees review orders, instructions, notification drafts, and proof photos.</li><li><b>Privacy is intentional.</b> Access codes stay in a restricted table; delivery photos use a private bucket and expiring links.</li></ol><p class="small">Fictional demo data only. No payment is taken. Test mode changes nothing.</p></article>
+    </section>
+    <section id="reviewerPanel" class="card reviewer hidden"><div class="card-head"><div><p class="eyebrow">Employee view</p><h2>Delivery operations</h2></div><button id="signOut" class="quiet">Sign out</button></div>
+      <div id="authBox"><p class="small">Sign in with the employee account created in Supabase Authentication. The account must also be added to <code>reviewers</code> and <code>business_members</code>.</p><form id="loginForm" class="inline-form"><input id="loginEmail" type="email" placeholder="employee@example.com" required><input id="loginPassword" type="password" placeholder="Password" required><button class="primary" type="submit">Sign in</button></form><div id="loginResult" class="small"></div></div>
+      <div id="reviewerContent" class="hidden"><div class="review-tools"><button id="refreshQueue" class="quiet">Refresh workspace</button><button id="pauseAgent" class="quiet">Pause / resume assistant</button></div><div id="settingsResult" class="small"></div><div id="queue" class="queue"></div></div>
+    </section>
+    <section class="footer-note"><a href="HANDOFF.md">Read the handoff and eight test cases</a><span>·</span><span id="readyStatus">Checking agent…</span></section>
+  </main><script src="app.js"></script>
+</body></html>
