@@ -8,7 +8,7 @@ Owner: Alexis Alonso
 - Supabase project: `https://uqhbwmwrpnoriwocwjua.supabase.co`
 - Edge Function: `https://uqhbwmwrpnoriwocwjua.supabase.co/functions/v1/agent`
 - The frontend is published privately and requires the signed-in presentation account. Provider secrets are intentionally not stored in this repository; add them in Supabase Secrets before demonstrating Resend, Google routing, or optional AI drafting.
-- The live dry-run smoke test found a placement-mapping defect. The verified local correction is commit `eaeba5e` and must be redeployed to the `agent` function before presenting placement results.
+- The placement and access-redaction corrections are deployed to `agent` and verified with a fictional live dry run: feed → Barn 2, mineral block → Stall 3, bedding → Stall 26; the response remained held for employee approval and returned no saved IDs.
 
 ## Setup
 
