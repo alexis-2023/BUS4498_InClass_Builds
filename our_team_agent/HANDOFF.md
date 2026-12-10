@@ -8,6 +8,7 @@ Owner: Alexis Alonso
 - Supabase project: `https://uqhbwmwrpnoriwocwjua.supabase.co`
 - Edge Function: `https://uqhbwmwrpnoriwocwjua.supabase.co/functions/v1/agent`
 - The frontend is published privately and requires the signed-in presentation account. Provider secrets are intentionally not stored in this repository; add them in Supabase Secrets before demonstrating Resend, Google routing, or optional AI drafting.
+- The live dry-run smoke test found a placement-mapping defect. The verified local correction is commit `eaeba5e` and must be redeployed to the `agent` function before presenting placement results.
 
 ## Setup
 
