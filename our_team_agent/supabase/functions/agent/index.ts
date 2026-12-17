@@ -194,11 +194,51 @@ async function geocode(address: string) {
   return { lat, lng };
 }
 async function route(origin: { lat: number; lng: number }, destination: { lat: number; lng: number }) {
+  if (![origin.lat, origin.lng, destination.lat, destination.lng].every(Number.isFinite)) {
+    throw new Error("A delivery location has invalid coordinates. Check the address before retrying.");
+  }
+
+  // Geocoded stops at identical coordinates require no driving leg.
+  if (origin.lat === destination.lat && origin.lng === destination.lng) {
+    return { distance_meters: 0, duration_seconds: 0 };
+  }
+
   const key = env("GOOGLE_MAPS_API_KEY");
-  if (!key) throw new Error("Google Maps is not configured: set GOOGLE_MAPS_API_KEY in Supabase Secrets.");
-  const result = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", { method: "POST", headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": "routes.duration,routes.distanceMeters" }, body: JSON.stringify({ origin: { location: { latLng: { latitude: origin.lat, longitude: origin.lng } } }, destination: { location: { latLng: { latitude: destination.lat, longitude: destination.lng } } }, travelMode: "DRIVE", routingPreference: "TRAFFIC_AWARE" }) });
-  const data = await result.json(); const first = data?.routes?.[0]; const distance = Number(first?.distanceMeters); const seconds = Number(String(first?.duration || "0s").replace("s", ""));
-  if (!result.ok || !first || !Number.isFinite(distance) || !Number.isFinite(seconds) || seconds <= 0) throw new Error("Google Routes could not calculate a valid ETA.");
+  if (!key) throw new Error("Google Maps routing is not configured. Ask the project administrator to check Supabase Secrets.");
+  const failure = "Google Routes did not return a usable driving estimate. Check the delivery address and retry.";
+  let result: Response;
+  try {
+    result = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": key,
+        "X-Goog-FieldMask": "routes.duration,routes.distanceMeters",
+      },
+      body: JSON.stringify({
+        origin: { location: { latLng: { latitude: origin.lat, longitude: origin.lng } } },
+        destination: { location: { latLng: { latitude: destination.lat, longitude: destination.lng } } },
+        travelMode: "DRIVE",
+        routingPreference: "TRAFFIC_AWARE",
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    throw new Error("Google Routes could not be reached. Retry scheduling in a moment.");
+  }
+  const data = await result.json().catch(() => null);
+  const first = data?.routes?.[0];
+  const distance = first?.distanceMeters;
+  const duration = first?.duration;
+  const seconds = typeof duration === "string" && /^\d+(?:\.\d+)?s$/.test(duration)
+    ? Number(duration.slice(0, -1)) : NaN;
+  if (!result.ok || !Number.isFinite(distance) || distance < 0 || !Number.isFinite(seconds) || seconds <= 0) {
+    console.warn("Google Routes response had no usable driving leg", JSON.stringify({
+      http_status: result.status, has_route: Boolean(first), distance_meters: Number.isFinite(distance) ? distance : null,
+      duration_seconds: Number.isFinite(seconds) ? seconds : null,
+    }));
+    throw new Error(failure);
+  }
   return { distance_meters: Math.round(distance), duration_seconds: Math.round(seconds) };
 }
 function distanceMeters(a: { lat: number; lng: number }, b: { lat: number; lng: number }) { const radians = (value: number) => value * Math.PI / 180; const dLat = radians(b.lat - a.lat); const dLng = radians(b.lng - a.lng); const x = Math.sin(dLat / 2) ** 2 + Math.cos(radians(a.lat)) * Math.cos(radians(b.lat)) * Math.sin(dLng / 2) ** 2; return 6371000 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)); }
@@ -234,8 +274,15 @@ async function plannedOriginFor(client: ReturnType<typeof db>, businessId: strin
 async function plannedEta(client: ReturnType<typeof db>, routeId: string, stopNumber: number, departureAt: string, legSeconds: number) {
   if (!departureAt || !Number.isFinite(new Date(departureAt).getTime())) return null;
   const previous = stopNumber > 1 ? await client.from("route_stops").select("duration_seconds").eq("route_id", routeId).lt("stop_number", stopNumber).in("status", ["scheduled", "out_for_delivery", "delivered"]).order("stop_number") : { data: [] };
-  const priorTravelSeconds = (previous.data || []).reduce((total, stop) => total + Math.max(0, Number(stop.duration_seconds) || 0), 0);
-  return new Date(new Date(departureAt).getTime() + (priorTravelSeconds + Math.max(0, legSeconds)) * 1000).toISOString();
+  if ("error" in previous && previous.error) throw previous.error;
+  let priorTravelSeconds = 0;
+  for (const stop of previous.data || []) {
+    if (stop.duration_seconds == null || !Number.isFinite(Number(stop.duration_seconds)) || Number(stop.duration_seconds) < 0) {
+      throw new Error("An earlier stop is missing a driving estimate. Check that stop before scheduling this delivery.");
+    }
+    priorTravelSeconds += Number(stop.duration_seconds);
+  }
+  return new Date(new Date(departureAt).getTime() + (priorTravelSeconds + legSeconds) * 1000).toISOString();
 }
 function readablePacific(value: string) { const date = new Date(value); return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" }).format(date) : ""; }
 function trackingLink(token: unknown) { return `${(env("CUSTOMER_SITE_URL") || "https://routewise-delivery-assistant.superdawn5.chatgpt.site").replace(/\/+$/, "")}/#/track?token=${encodeURIComponent(s(token))}`; }

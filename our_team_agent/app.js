@@ -365,9 +365,44 @@
     const host = document.createElement("div"); host.id = "employeeModal"; host.className = "modal-layer"; host.innerHTML = '<div class="modal-overlay" data-close-modal></div><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><div><p class="eyebrow">Employee action</p><h2 id="modalTitle">' + esc(title) + '</h2></div><button class="drawer-close" type="button" data-close-modal aria-label="Close dialog">×</button></div><div class="modal-body">' + body + '</div><div class="modal-actions"><button class="button button-secondary" type="button" data-close-modal>Cancel</button>' + (secondaryLabel ? '<button class="button button-danger" type="button" data-modal-secondary>' + esc(secondaryLabel) + '</button>' : '') + (submitLabel ? '<button class="button button-primary" type="submit" form="modalForm">' + esc(submitLabel) + '</button>' : '') + '</div></section>';
     document.body.appendChild(host); host.querySelectorAll("[data-close-modal]").forEach(function (element) { element.addEventListener("click", closeModal); });
     const form = host.querySelector("#modalForm");
-    if (form && onSubmit) form.addEventListener("submit", async function (event) { event.preventDefault(); const submit = host.querySelector('button[type="submit"]'); if (submit) { submit.disabled = true; submit.textContent = "Saving…"; } try { await modalState.onSubmit(new FormData(form), host); } catch (error) { const message = document.createElement("p"); message.className = "auth-error"; message.textContent = error.message; host.querySelector(".modal-body").appendChild(message); if (submit) { submit.disabled = false; submit.textContent = submitLabel || "Save"; } } });
+    function showModalError(error) {
+      const body = host.querySelector(".modal-body");
+      let message = body.querySelector(".modal-error");
+      if (!message) {
+        message = document.createElement("p");
+        message.className = "auth-error modal-error";
+        message.setAttribute("role", "alert");
+        body.appendChild(message);
+      }
+      message.textContent = error.message || "The action could not be saved. Please retry.";
+      message.scrollIntoView({ block: "nearest" });
+    }
+    if (form && onSubmit) form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const submit = host.querySelector('button[type="submit"]');
+      if (submit?.disabled) return;
+      host.querySelector(".modal-error")?.remove();
+      if (submit) { submit.disabled = true; submit.textContent = "Saving…"; }
+      try {
+        await onSubmit(new FormData(form), host);
+      } catch (error) {
+        showModalError(error);
+      } finally {
+        if (submit) { submit.disabled = false; submit.textContent = submitLabel || "Save"; }
+      }
+    });
     const secondary = host.querySelector("[data-modal-secondary]");
-    if (secondary && onSecondary) secondary.addEventListener("click", async function () { secondary.disabled = true; try { await modalState.onSecondary(new FormData(form || document.createElement("form")), host); } catch (error) { const message = document.createElement("p"); message.className = "auth-error"; message.textContent = error.message; host.querySelector(".modal-body").appendChild(message); secondary.disabled = false; } });
+    if (secondary && onSecondary) secondary.addEventListener("click", async function () {
+      secondary.disabled = true;
+      host.querySelector(".modal-error")?.remove();
+      try {
+        await onSecondary(new FormData(form || document.createElement("form")), host);
+      } catch (error) {
+        showModalError(error);
+      } finally {
+        secondary.disabled = false;
+      }
+    });
     document.addEventListener("keydown", modalEscape); const focus = host.querySelector("input,textarea,select,button"); if (focus) focus.focus();
   }
   function modalEscape(event) { if (event.key === "Escape") closeModal(); }
@@ -383,7 +418,15 @@
   function notificationDialog(note) { const body = '<div class="notice"><strong>Order:</strong> ' + esc(note.order_id || "Not linked") + '<br><strong>Notification:</strong> ' + esc(note.kind) + '<br><strong>Recipient:</strong> ' + esc(note.recipient || "") + '<br><strong>Status:</strong> ' + esc(statusLabel(note.status)) + '</div><form id="modalForm"><div class="field"><label for="modalSubject">Subject <span class="required">*</span></label><input id="modalSubject" name="subject" value="' + esc(note.subject || "") + '" required></div><div class="field"><label for="modalBody">Email body <span class="required">*</span></label><textarea id="modalBody" name="body" required>' + esc(note.body || "") + '</textarea></div></form>'; openModal("Review Customer Email", body, "Approve & Send Email", async function (data) { const subject = String(data.get("subject") || "").trim(); const emailBody = String(data.get("body") || "").trim(); if (!subject || !emailBody) throw new Error("Subject and body are required."); await sendEmployeeAction({ action: "approve_notification", notification_id: note.id, subject: subject, body: emailBody }); }, "Reject Draft", async function () { await sendEmployeeAction({ action: "reject_notification", notification_id: note.id, reason: "Reviewer rejected the draft." }); }); }
   async function accessDialog(order) { try { const session = await employeeSession(); const data = await callAgent({ action: "access_details", order_id: order.id }, session.access_token); openModal("Restricted Delivery Details", orderSummary(order) + '<div class="notice"><strong>Keep this information inside the employee workspace.</strong><p>Access code: ' + esc(data.access_code || "None recorded") + '<br>Instructions: ' + esc(data.instructions || "None recorded") + '<br>Status: ' + (data.expired ? "Expired" : "Active") + '</p></div>', "", null); } catch (error) { showToast(error.message, true); } }
   function historyDialog(order) { const rows = (employeeData.history || []).filter(function (item) { return item.order_id === order.id; }).map(function (item) { return '<div class="history-row"><strong>' + esc(statusLabel(item.to_status)) + '</strong><span>' + esc(pacificDateTime(item.created_at)) + '</span><p>' + esc(item.reason || "No reason recorded") + '</p></div>'; }).join("") || '<p class="muted">No status history has been returned for this order.</p>'; openModal("Order Status History", orderSummary(order) + '<div class="history-list">' + rows + '</div>', "", null); }
-  async function sendEmployeeAction(payload) { try { const session = await employeeSession(); if (!session) throw new Error("Your employee session has expired."); const result = await callAgent(payload, session.access_token); closeModal(); await loadEmployee(); showToast(result.email_failed ? (result.email_message || "Action saved. Email sending failed.") : (result.message || "Action saved."), !!result.email_failed); } catch (error) { showToast(error.message, true); } }
+  async function sendEmployeeAction(payload) {
+    const session = await employeeSession();
+    if (!session) throw new Error("Your employee session has expired.");
+    const result = await callAgent(payload, session.access_token);
+    if (result.ok === false) throw new Error(result.message || "The action could not be saved.");
+    closeModal();
+    await loadEmployee();
+    showToast(result.email_failed ? (result.email_message || "Action saved. Email sending failed.") : (result.message || "Action saved."), !!result.email_failed);
+  }
   async function operateEmployee(event) {
     const control = event.currentTarget; const op = control.dataset.op; const id = control.dataset.id; const session = await employeeSession();
     if (!session) { go("shop"); openDrawer(); return; }
