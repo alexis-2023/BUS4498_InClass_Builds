@@ -463,12 +463,16 @@
     }
   }
   async function loadCatalog() {
-    if (!base || publishableKey.startsWith("REPLACE_")) { render(); return; }
+    if (!base || publishableKey.startsWith("REPLACE_")) return;
     try {
       const data = await callAgent({ action: "catalog" });
-      if (Array.isArray(data.catalog) && data.catalog.length) catalog = data.catalog.filter(function (product) { return product.available !== false; });
-      cart = readCart(); render();
-    } catch (_) { render(); }
+      if (!Array.isArray(data.catalog) || !data.catalog.length) return;
+      catalog = data.catalog.filter(function (product) { return product.available !== false; });
+      cart = readCart();
+      if (["shop", "cart"].includes(routeName())) render();
+    } catch (_) {
+      // The initial storefront uses the bundled catalog while the API is unavailable.
+    }
   }
   window.addEventListener("hashchange", render);
   render();
