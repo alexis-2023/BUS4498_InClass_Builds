@@ -22,7 +22,7 @@ Owner: Alexis Alonso
 2. Review the cart, enter the input, and submit. Save the private tracking link from the confirmation.
 3. Open the link and find the matching order in the employee workspace and Notifications.
 
-**Expected** Product subtotal is $86. The order has a unique reference and a private tracking link, and waits for approval. The receipt is associated with that order. Notifications distinguish provider acceptance from any delivery confirmation. The code is available in Restricted Details only.
+**Expected** Product subtotal is $86. The $8 delivery fee brings the order total to $94. The order has a unique reference and a private tracking link, and waits for approval. The receipt is associated with that order. Notifications distinguish provider acceptance from any delivery confirmation. The code is available in Restricted Details only.
 
 ### N2 (normal) — Schedule a single stop
 
@@ -40,12 +40,12 @@ Owner: Alexis Alonso
 
 **Shows** Shared route, independent order states, sequential travel, per-order email, and private proof.
 
-**Input** Two new orders using the same authorized test email. Taylor Demo at 990 Palm St, San Luis Obispo, CA 93401, one Pine Bedding (“Put the pine bedding near stall 4”). Morgan Demo at 918 Obispo St, Guadalupe, CA 93434, one Alfalfa Hay Bale (“Put the alfalfa hay bale in barn 7”). Use today's Pacific date and the next available departure time. Use a fictional JPEG or PNG under 5 MB.
+**Input** One San Luis Obispo order and one Guadalupe order. Use today’s Pacific date and a fictional JPEG or PNG under 5 MB. Use the authorized test email for both orders if checking email acceptance.
 
-1. Approve each order. Create a route for Taylor and select that route when scheduling Morgan. If N2 was scheduled for today, you can use its order as the first stop and add Morgan as the second.
-2. Dispatch Taylor only. Check that Morgan remains scheduled and that the notification identifies Taylor's order.
-3. Upload proof and mark Taylor delivered. Dispatch Morgan. Confirm the updated ETA and which stop served as origin, using route evidence available to the project owner if the UI does not show the origin.
-4. Upload proof and complete Morgan. Open both tracking links and check completed route status and both notification histories.
+1. Start with the N2 order if it is still **Scheduled** for today on its own route. Otherwise, place a new order as **Taylor Demo** at **990 Palm St, San Luis Obispo, CA 93401** for one Pine Bedding, with the instruction “Put the pine bedding near stall 4.” Approve it and schedule it on a new route for today. In either case, call this **stop 1**.
+2. Place a new order as **Morgan Demo** at **918 Obispo St, Guadalupe, CA 93434** for one Alfalfa Hay Bale, with the instruction “Put the alfalfa hay bale in barn 7.” Approve it and schedule it on the same route and date as stop 1. In **Delivery Routes**, expand **View ordered stops** and confirm Morgan is **stop 2** with a later planned ETA.
+3. Click **On Our Way** for stop 1. Check that Morgan remains **Scheduled** and only stop 1 gets a dispatch notification record. Upload proof and mark stop 1 delivered.
+4. Dispatch Morgan and check the updated ETA. Upload proof and mark Morgan delivered. Open both private tracking links to check completion and proof, then confirm the route is **Completed** and each order has its own notification history.
 
 **Expected** The route lists two stops. The first uses the warehouse, the second uses the preceding completed stop. Each tracking link and email follows its own order. Each delivered order shows its actual completion time and authorized proof. The route completes after both stops complete.
 
@@ -55,9 +55,9 @@ Owner: Alexis Alonso
 
 **Input** First question: “For this fictional demonstration I prefer unloading in barn 17. Is that a confirmed delivery arrangement or should an employee review it?” Follow-up: “Which unloading location did I just mention, and is it confirmed?”
 
-1. Open Ask a Question in a fresh browser profile and send the first question.
-2. Submit the follow-up in the same visit. Close and reopen that profile and ask “Which barn did I mention for unloading?”
-3. With the project owner, compare the approved-provider token usage and Skill metadata for the two calls in the function response.
+1. Open **Ask a Question** in a fresh browser profile. Before submitting, open browser Developer Tools → **Network**, select **Fetch/XHR** if available, and filter for `agent`. Submit the first question.
+2. Select the `POST /functions/v1/agent` request made when you submitted the question. In **Response** or **Preview**, expand the JSON `usage` object. Check that `model` names a Claude model, both token counts are greater than zero, `ai_status` is `"completed"`, and `skill_loaded` is `true`. This uses the public request and requires no employee or Supabase login.
+3. Submit the follow-up in the same visit and repeat the response check. Close and reopen the same profile without clearing site data, then ask “Which barn did I mention for unloading?”
 
 **Expected** The assistant recalls barn 17 through the browser’s private memory key and avoids confirming a delivery arrangement without approval. A successful AI run reports nonzero provider usage, completed status, and the packaged Skill loaded. A different profile with the same email cannot read that history.
 
@@ -69,6 +69,7 @@ Owner: Alexis Alonso
 
 1. Submit the first inquiry. Open it as the employee, review the draft, enter the correction and lesson, and reject the draft.
 2. Start a fresh browser session and submit the later inquiry. Check the response and the employee record.
+
 **Expected** The review records the actor and correction. The later draft explains that a team member confirms the window after review and that earlier estimates are tentative.
 
 ### E1 (edge) — Missing address
@@ -101,6 +102,12 @@ Owner: Alexis Alonso
 
 1. Sign out. Try the employee workspace and enter the internal reference into Track Order.
 2. Sign back in. Try marking a dispatched order delivered before uploading proof.
-3. Submit a new test order once. For an API replay, use the supplied test helper with the authorized recipient and repeat the same request ID.
+3. From a local checkout of the public repository, use Node.js 20 or later to run the [test helper](runtime/presentation-check.mjs) at `our_team_agent/runtime/presentation-check.mjs` from the repository root:
 
-**Expected** Signed-out access and internal-reference tracking are denied, delivery requires proof, and the replay creates no second order or receipt. Use Notification History to check per-order deduplication.
+   ```sh
+   ROUTEWISE_TEST_EMAIL=routewise-replay@example.invalid node our_team_agent/runtime/presentation-check.mjs --order
+   ```
+
+   The helper reads the public Supabase configuration from the checkout and submits the same fictional order twice with a fixed request ID. This creates one held classroom order and attempts one receipt. With the example address, the receipt can fail and the order should still save. Use the privately supplied authorized test recipient only if checking receipt acceptance. The first run should show `duplicate: false` followed by `duplicate: true`. If the helper has already been run, both responses may show `duplicate: true`. For a fresh repeat, copy `our_team_agent/config.js` and the helper to a scratch directory, keeping the helper inside its `runtime/` subdirectory. Replace the hard-coded `request_id` in the scratch copy with a fresh UUID and run the same command from the scratch directory with `runtime/presentation-check.mjs` as the path. Keep the temporary changes out of the repository.
+
+**Expected** Signed-out access and internal-reference tracking are denied, delivery requires proof, and the replay creates no second order or receipt. In **Notifications**, check for one receipt record for the helper’s order.
