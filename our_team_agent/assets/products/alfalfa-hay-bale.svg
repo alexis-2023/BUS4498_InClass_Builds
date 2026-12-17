@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+  <title id="title">Alfalfa hay bale</title><desc id="desc">An original illustrated rectangular bale of alfalfa hay.</desc>
+  <rect width="640" height="420" rx="36" fill="#f7eed5"/>
+  <path d="M128 157 216 91h286l58 82-87 92H186z" fill="#d7aa4d" stroke="#755a28" stroke-width="10"/>
+  <path d="M128 157v130l58 74 229-96V173z" fill="#b7842e" stroke="#755a28" stroke-width="10"/>
+  <path d="m216 91 58 82h286M186 361V231l229-96v130" fill="none" stroke="#755a28" stroke-width="8"/>
+  <path d="M258 129v110M304 113v108M350 102v102M396 96v92" stroke="#f6d978" stroke-width="10" opacity=".75"/>
+  <text x="341" y="294" text-anchor="middle" fill="#fff7db" font-family="Arial,sans-serif" font-size="24" font-weight="700" transform="rotate(-22 341 294)">ALFALFA HAY</text>
+</svg>

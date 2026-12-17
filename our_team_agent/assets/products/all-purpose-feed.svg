@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+  <title id="title">All-purpose feed bag</title><desc id="desc">An original illustrated 50 pound bag of all-purpose feed.</desc>
+  <rect width="640" height="420" rx="36" fill="#e9f1e9"/>
+  <path d="M194 80h252l28 286H166z" fill="#c78e52" stroke="#6d4a2e" stroke-width="10"/>
+  <path d="M207 80h226l-9-36H216z" fill="#8d5d35" stroke="#6d4a2e" stroke-width="10"/>
+  <path d="M245 155c40-34 110-34 150 0" fill="none" stroke="#f7f5ef" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="320" cy="226" r="60" fill="#f7f5ef" stroke="#6d4a2e" stroke-width="8"/>
+  <path d="M282 238c15-43 31-43 38 0 8-43 24-43 38 0M292 275h56" fill="none" stroke="#1b6a5b" stroke-width="9" stroke-linecap="round"/>
+  <text x="320" y="325" text-anchor="middle" fill="#f7f5ef" font-family="Arial,sans-serif" font-size="22" font-weight="700">ALL-PURPOSE FEED</text>
+</svg>
