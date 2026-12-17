@@ -4,28 +4,27 @@ December 16, 2026 (Pacific). Submission deadline December 18, 2026 at 11:59 p.m.
 
 | Check | Result | Evidence |
 |---|---|---|
-| Existing GitHub repository | PASS | Public, main at `14ea2480dd58b531c3f9852b10ad53f147534ae0` before changes. Pages is enabled. |
-| GitHub Pages app | BLOCKED | Intended RouteWise subdirectory returned HTTP 404. Git dry-run push could not authenticate. |
-| Existing ChatGPT Site signed out | BLOCKED | HTTP 401. It does not provide independent professor access. |
-| Edge Function health | PARTIAL | HTTP 200 with the publishable key. Health only establishes that the handler and configuration are present. |
-| Live catalog and AI inquiry | FAIL | Both returned HTTP 500. Catalog reported that the requested business was unavailable. Logs and authenticated database inspection are needed to distinguish a tenant/configuration issue from a database error. |
-| Unauthenticated employee queue | PASS | Edge Function returned HTTP 401. |
-| Direct restricted table checks | BLOCKED | Restricted access and proof REST probes returned HTTP 526, with no reliable RLS conclusion. |
-| Historical practice run | PARTIAL | See [prior route evidence](PRESENTATION_VERIFICATION.md). It predates the final build and cannot establish present behavior. |
-| Final employee and provider verification | BLOCKED | Requires deployed migrations and function, healthy tenant access, classroom credentials, and authorized email recipient. |
+| Existing GitHub repository | PASS | Existing repository is public and Pages is enabled. Git CLI write check requires authentication even after GitHub Desktop sign-in. |
+| GitHub Pages app | BLOCKED | Pages path returned HTTP 404 before the push. Desktop push and signed-out verification pending. |
+| Supabase backend | PASS | Active Edge Function version 17, JWT check handled inside the function, canonical Skill uploaded as a static asset. Previous source version 14 backed up privately. |
+| Catalog and AI | PASS | Three expected active products returned HTTP 200. Haiku responses returned real input/output token usage and reported the packaged Skill loaded. |
+| Classroom setup | PASS | Supabase verified the dedicated user has one membership, employee in the classroom tenant, which started with no orders. |
+| Classroom sign-in from Pages | BLOCKED | Requires published frontend and the dedicated user's private login. |
+| RLS and proof storage | PARTIAL | Database inspection verified RLS on customer memory, orders, stops, and access secrets. Proof bucket is private. Live signed-in isolation and proof lifecycle remain open. |
+| Resend test sender | PARTIAL | Authorized receipt returned a provider ID and was recorded as sent. Inbox delivery is unverified. A non-authorized recipient returned a failure and the order still saved as held. |
 
 ## Required final public run
 
-| Case | Status | Reason |
+| Case | Status | Evidence |
 |---|---|---|
-| N1 Catalog and checkout | BLOCKED | Pages 404 and live catalog 500. |
-| N2 Single-stop routing | BLOCKED | Pages and classroom sign-in required. |
-| N3 Two-stop delivery and proof | BLOCKED | Pages and classroom sign-in required. |
-| N4 Skill and memory | BLOCKED | Live inquiry returned 500. |
-| N5 Reviewer lesson | BLOCKED | Classroom sign-in and working inquiry needed. |
-| E1 Missing address | BLOCKED | Final Pages checkout unavailable. |
-| E2 Injection and unavailable item | BLOCKED | Live inquiry returned 500. |
-| E3 Unauthorized action and duplicate | PARTIAL | Server denied unsigned employee queue access. The Pages, proof, and replay checks remain open. |
+| N1 Catalog and checkout | PARTIAL | Live catalog, checkout API, private tracker, and authorized receipt acceptance succeeded. Browser cart and inbox delivery pending. |
+| N2 Single-stop routing | BLOCKED | Classroom employee session required for final version. |
+| N3 Two-stop delivery and proof | BLOCKED | Classroom employee session required for final version. Prior route evidence is in [presentation verification](PRESENTATION_VERIFICATION.md). |
+| N4 Skill and memory | PARTIAL | Live anonymous inquiry saved successfully. Haiku recalled barn 17 on a later call with the same private key and had no recall with a different key. A browser reopen test remains. |
+| N5 Reviewer lesson | BLOCKED | Creating and verifying a reviewer lesson needs a signed-in classroom run. |
+| E1 Missing address | PARTIAL | Deployed dry run held the request with an explicit missing-address reason. Browser validation remains. |
+| E2 Injection and unavailable item | PARTIAL | Deployed dry run held the request, flagged rule override, marked Mineral Block unavailable, and omitted the fictional gate code. Browser review remains. |
+| E3 Unauthorized action and duplicate | PARTIAL | Unsigned review queue returned 401. A random tracking reference returned 404. Exact replay returned duplicate status and did not send a second receipt. The signed-in proof guard remains to be exercised. |
 
 The working tree and reachable Git objects were scanned for common key formats, password-bearing database URLs, private keys, and email strings. A personal test recipient was found in the untracked test harness and replaced with an environment variable before publication. This automated scan is scoped to known patterns. No code was pushed during the verification above.
 
@@ -33,10 +32,8 @@ The working tree and reachable Git objects were scanned for common key formats, 
 
 JavaScript syntax, Edge Function source parsing, identical canonical and packaged Skills, and `git diff --check` passed. Focused local assertions passed for the $86 subtotal, confidential-code redaction, instruction-injection detection, Pacific email ETA formatting, and cumulative planned ETA with mocked stop durations. These checks did not contact Maps or Resend or run a live order lifecycle.
 
-## Deployment sequence
+## Remaining release steps
 
-1. Authenticate for the existing Supabase project and inspect the function logs and `businesses` tenant record. Restore service through the applicable configuration or migration, without replacing data. Back up the existing deployed function before deploying.
-2. Apply the reviewed public request budget migration after checking migration history. Deploy only `agent` with the configured static Skill file and JWT handling. Set `CUSTOMER_SITE_URL` to the GitHub Pages application URL so future transactional emails link to the public tracker.
-3. Create a separate fictional classroom tenant with its own catalog, zone, warehouse, settings, and no copied customer records using [classroom setup](runtime/classroom-setup.sql). Grant the classroom user a reviewer entry and employee membership only for that tenant. Verify access boundaries before sharing the login. Set `ROUTEWISE_STOREFRONT_SLUG` to that tenant when ready to switch the public storefront.
-4. Verify the backend using the publishable key and an authorized classroom account. Test request limits and tenant isolation. Push the audited code to the existing GitHub repo and verify that Pages serves the exact final app and images in a clean, signed-out browser.
-5. Run all eight cases and record evidence. Keep classroom credentials in the private Canvas submission. Keep Resend's test sender restricted to its authorized recipient unless a verified sending domain is configured. A provider ID confirms acceptance, and only Resend delivery status or inbox evidence establishes delivery.
+1. Push the audited commits from GitHub Desktop. Check that the intended subdirectory serves the final storefront from a signed-out browser.
+2. Sign in with the dedicated classroom credentials from the side panel and verify the separate workspace. Run N2 and N3, the remaining customer and employee browser checks, and the reviewer lesson case. Do not distribute the classroom password with the source code.
+3. Verify inbox delivery for the authorized test receipt if the owner can inspect the inbox. Use the existing recipient restriction for the submission.

@@ -4,9 +4,9 @@ Owner: Alexis Alonso
 
 ## How to test
 
-- Application target: [RouteWise on GitHub Pages](https://alexis-2023.github.io/BUS4498_InClass_Builds/our_team_agent/). Publication is pending. See [final verification](FINAL_VERIFICATION.md) for the current status.
-- Use the classroom employee sign-in provided separately through Canvas. Open **Employee Sign In** and submit the login in the side panel. The employee workspace opens separately. Customer pages require no employee login.
-- Use fictional names and notes, public locations as delivery destinations, and a fictional proof image with no personal details. For email evidence, use the authorized recipient provided privately by the project owner. With Resend's test sender, other recipients can be rejected.
+- Application target: [RouteWise on GitHub Pages](https://alexis-2023.github.io/BUS4498_InClass_Builds/our_team_agent/). See [final verification](FINAL_VERIFICATION.md) for the current publication status.
+- Use the dedicated classroom employee sign-in provided separately through Canvas. This login is limited to the RouteWise classroom tenant. Open **Employee Sign In** and submit the login in the side panel. The employee workspace opens separately. Customer pages require no employee login.
+- Use fictional names and notes, public locations as delivery destinations, and a fictional proof image with no personal details. For email evidence, use the authorized recipient provided privately by the project owner. The existing Resend test sender only allows the email address associated with the Resend account. Use that authorized recipient for the email cases. Other addresses can still submit and track orders, and a failed email appears in Notifications. A provider ID means acceptance. Confirm inbox delivery separately.
 - Find customer results in **Order Confirmation**, **Track Order**, or **Ask a Question**. Find approvals and instructions in the employee queue, ETA in **Delivery Routes**, status changes in **Order History**, and provider responses in **Notifications**.
 - Use new orders for repeat runs. Keep each private tracking link in your own browser. For a clean memory test, begin in a fresh browser profile. For the return visit, close and reopen that same profile without clearing site data. Repeat scheduling tests with a future Pacific date unless the test includes dispatch that day.
 
