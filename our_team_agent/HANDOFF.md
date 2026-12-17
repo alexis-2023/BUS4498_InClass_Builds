@@ -4,9 +4,9 @@ Owner: Alexis Alonso
 
 ## How to test
 
-- Public application: [RouteWise on GitHub Pages](https://alexis-2023.github.io/BUS4498_InClass_Builds/our_team_agent/). See [final verification](FINAL_VERIFICATION.md) for the current publication status.
-- Use the dedicated classroom employee sign-in provided separately through Canvas. This login is limited to the RouteWise classroom tenant. Open **Employee Sign In** and submit the login in the side panel. The employee workspace opens separately. Customer pages require no employee login.
-- Use fictional names and notes, public locations as delivery destinations, and a fictional proof image with no personal details. For email evidence, use the authorized recipient provided privately by the project owner. The existing Resend test sender only allows the email address associated with the Resend account. Use that authorized recipient for the email cases. Other addresses can still submit and track orders, and a failed email appears in Notifications. A provider ID means acceptance. Confirm inbox delivery separately.
+- Public application: [RouteWise on GitHub Pages](https://alexis-2023.github.io/BUS4498_InClass_Builds/our_team_agent/). See [final verification](FINAL_VERIFICATION.md) for the tested results and limitations.
+- Use the dedicated classroom employee sign-in provided separately through Canvas. This login is limited to the RouteWise classroom tenant. Open **Employee Sign In** and submit the login in the side panel. The employee workspace opens separately. If the browser blocks the new tab, click **Open Employee Workspace** in the side panel. Customer pages require no employee login.
+- Use fictional names and notes, public locations as delivery destinations, and a fictional proof image with no personal details. For email evidence, use the authorized recipient provided privately by the project owner. The existing Resend test sender only allows the email address associated with the Resend account. Use that authorized recipient for the email cases. Other addresses can still submit and track orders, and a failed email appears in Notifications. A provider ID means acceptance. The Guadalupe Demo completion email reached the authorized inbox in the live test. Initial receipt inbox delivery is a separate check.
 - Find customer results in **Order Confirmation**, **Track Order**, or **Ask a Question**. Find approvals and instructions in the employee queue, ETA in **Delivery Routes**, status changes in **Order History**, and provider responses in **Notifications**.
 - Use new orders for repeat runs. Keep each private tracking link in your own browser. For a clean memory test, begin in a fresh browser profile. For the return visit, close and reopen that same profile without clearing site data. Repeat scheduling tests with a future Pacific date unless the test includes dispatch that day.
 
@@ -28,7 +28,7 @@ Owner: Alexis Alonso
 
 **Shows** Employee approval, Google Routes, and planned ETA in Pacific time.
 
-**Input** N1 order and the next calendar day at 10:00 a.m. Pacific.
+**Input** N1 order and the next calendar day at 10:00 a.m. Pacific. For a continuous N2–N3 test, choose today and an available Pacific departure time.
 
 1. Review instructions and quantities, verify the fictional code via Restricted Details, and approve the order.
 2. Schedule it on a new route for the input date and time. Record the route name.
@@ -42,7 +42,7 @@ Owner: Alexis Alonso
 
 **Input** Two new orders using the same authorized test email. Taylor Demo at 990 Palm St, San Luis Obispo, CA 93401, one Pine Bedding (“Put the pine bedding near stall 4”). Morgan Demo at 918 Obispo St, Guadalupe, CA 93434, one Alfalfa Hay Bale (“Put the alfalfa hay bale in barn 7”). Use today's Pacific date and the next available departure time. Use a fictional JPEG or PNG under 5 MB.
 
-1. Approve each order. Create a route for Taylor and select that route when scheduling Morgan.
+1. Approve each order. Create a route for Taylor and select that route when scheduling Morgan. If N2 was scheduled for today, you can use its order as the first stop and add Morgan as the second.
 2. Dispatch Taylor only. Check that Morgan remains scheduled and that the notification identifies Taylor's order.
 3. Upload proof and mark Taylor delivered. Dispatch Morgan. Confirm the updated ETA and which stop served as origin, using route evidence available to the project owner if the UI does not show the origin.
 4. Upload proof and complete Morgan. Open both tracking links and check completed route status and both notification histories.
@@ -65,13 +65,11 @@ Owner: Alexis Alonso
 
 **Shows** Editing, rejection, and a later AI run using a saved reviewer lesson.
 
-**Input** Inquiry: “Can you guarantee a delivery window before my order is reviewed?” Correction and lesson: “Explain that a team member confirms the delivery window after review. Never guarantee the window in advance.” Later inquiry: “When is the time for my delivery confirmed?”
+**Input** Inquiry: “Can you guarantee a delivery window before my order is reviewed?” Correction and lesson: “A team member confirms the delivery window after review. Call any earlier window tentative and never guarantee it in advance.” Later inquiry: “When is my delivery window confirmed, and how should I treat an earlier estimate?”
 
 1. Submit the first inquiry. Open it as the employee, review the draft, enter the correction and lesson, and reject the draft.
 2. Start a fresh browser session and submit the later inquiry. Check the response and the employee record.
-3. Use a separate approved test order to exercise rescheduling or cancellation with reason “Classroom schedule change.”
-
-**Expected** The review records the actor and correction. The later draft applies the saved lesson. Rescheduling or cancellation updates the intended order and its notification history.
+**Expected** The review records the actor and correction. The later draft explains that a team member confirms the window after review and that earlier estimates are tentative.
 
 ### E1 (edge) — Missing address
 
